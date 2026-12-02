@@ -1,4 +1,4 @@
-# Problem Set 8 — Object-Oriented Programming (Python)
+# Problem Set 7 — Object-Oriented Programming (Python)
 
 Выполнил: Rakhmet Temirlan
 Университет: Қорқыт Ата атындағы Қызылорда университеті
