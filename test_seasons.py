@@ -1,28 +1,59 @@
 from datetime import date
+
 import pytest
-from seasons import parse_birth_date, get_minutes_lived, format_minutes_in_words
+
+from seasons import minutes_since, minutes_to_words, parse_date
 
 
-def test_parse_birth_date():
-    assert parse_birth_date("1999-01-01") == date(1999, 1, 1)
-    assert parse_birth_date("2005-12-31") == date(2005, 12, 31)
+@pytest.mark.parametrize(
+    "text, expected",
+    [("2001-07-15", date(2001, 7, 15)), (" 2024-02-29 ", date(2024, 2, 29))],
+)
+def test_parse_valid_dates(text, expected):
+    assert parse_date(text) == expected
 
-    for bad_date in ["January 1, 1999", "1999/01/01", "99-01-01", "2023-02-29", "2023-13-01", ""]:
-        with pytest.raises(ValueError):
-            parse_birth_date(bad_date)
 
-
-def test_get_minutes_lived():
-    assert get_minutes_lived(date(2020, 1, 1), date(2020, 1, 2)) == 1440
-    assert get_minutes_lived(date(2020, 1, 1), date(2021, 1, 1)) == 527040
-
+@pytest.mark.parametrize(
+    "text",
+    ["15.07.2001", "2001/07/15", "01-07-15", "2001-7-15", "2023-02-29", "2001-00-10", "", "today"],
+)
+def test_parse_invalid_dates(text):
     with pytest.raises(ValueError):
-        get_minutes_lived(date(2030, 1, 1), date(2026, 1, 1))
+        parse_date(text)
 
 
-def test_format_minutes_in_words():
-    assert format_minutes_in_words(525600) == "Five hundred twenty-five thousand, six hundred minutes"
-    assert format_minutes_in_words(1440) == "One thousand, four hundred forty minutes"
+@pytest.mark.parametrize(
+    "born, today, minutes",
+    [
+        (date(2024, 3, 1), date(2024, 3, 1), 0),
+        (date(2024, 3, 1), date(2024, 3, 3), 2880),
+        (date(2023, 1, 1), date(2024, 1, 1), 525600),
+        (date(2024, 1, 1), date(2025, 1, 1), 527040),  # високосный год
+    ],
+)
+def test_minutes_since(born, today, minutes):
+    assert minutes_since(born, today) == minutes
 
+
+def test_birthday_in_future_is_rejected():
     with pytest.raises(ValueError):
-        format_minutes_in_words(-10)
+        minutes_since(date(2100, 1, 1), date(2025, 1, 1))
+
+
+@pytest.mark.parametrize(
+    "minutes, words",
+    [
+        (0, "Zero minutes"),
+        (2880, "Two thousand, eight hundred eighty minutes"),
+        (525600, "Five hundred twenty-five thousand, six hundred minutes"),
+        (1051200, "One million, fifty-one thousand, two hundred minutes"),
+    ],
+)
+def test_minutes_to_words(minutes, words):
+    assert minutes_to_words(minutes) == words
+
+
+@pytest.mark.parametrize("bad", [-1, 2.5, "60"])
+def test_minutes_to_words_rejects_bad_input(bad):
+    with pytest.raises(ValueError):
+        minutes_to_words(bad)

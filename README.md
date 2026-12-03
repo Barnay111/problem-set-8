@@ -1,15 +1,17 @@
-# Problem Set 8 — Object-Oriented Programming (Python)
+# Problem Set 8 — ООП и тесты
 
-Выполнил: Rakhmet Temirlan
-Университет: Қорқыт Ата атындағы Қызылорда университеті
+Автор: Barnay111
 
-## Описание
-Реализация программ с использованием ООП и юнит-тестов на `pytest`.
+| Файл | Что внутри |
+|---|---|
+| `jar.py` | класс `Jar` — банка для печенья с вместимостью, `deposit`/`withdraw` и проверкой аргументов |
+| `seasons.py` | ввод даты рождения `YYYY-MM-DD`, подсчёт прожитых минут и вывод их словами через `inflect` |
+| `test_jar.py`, `test_seasons.py` | тесты на `pytest` (с `parametrize`) |
 
-## Выполненные задачи
-- `seasons.py` и `test_seasons.py` — расчёт возраста в минутах и перевод числа в английские слова с помощью `inflect`
-- `jar.py` и `test_jar.py` — класс `Jar` для управления банкой с печеньем и проверки граничных условий
+## Установка и запуск
 
-## Запуск тестов
 ```bash
+pip install inflect pytest
+python seasons.py   # Date of Birth: 2000-01-01
 pytest
+```

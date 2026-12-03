@@ -1,47 +1,43 @@
-from datetime import date
+"""Сколько минут человек прожил: дата рождения -> минуты прописью (по-английски)."""
+import re
 import sys
+from datetime import date
+
 import inflect
+
+ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})")
+MINUTES_PER_DAY = 24 * 60
+_words = inflect.engine()
 
 
 def main():
-    user_input = input("Date of Birth: ").strip()
     try:
-        dob = parse_birth_date(user_input)
+        born = parse_date(input("Date of Birth: "))
+        print(minutes_to_words(minutes_since(born)))
     except ValueError:
         sys.exit("Invalid date")
 
-    total_minutes = get_minutes_lived(dob)
-    print(format_minutes_in_words(total_minutes))
+
+def parse_date(text):
+    """'YYYY-MM-DD' -> date. Любой другой формат или несуществующая дата -> ValueError."""
+    match = ISO_DATE.fullmatch(str(text).strip())
+    if not match:
+        raise ValueError(f"ожидался формат YYYY-MM-DD, получено {text!r}")
+    year, month, day = map(int, match.groups())
+    return date(year, month, day)  # сам выбросит ValueError, например для 2023-02-29
 
 
-def parse_birth_date(date_text: str) -> date:
-    if not isinstance(date_text, str):
-        raise ValueError("Date must be a string")
-    parts = date_text.split("-")
-    if len(parts) != 3 or len(parts[0]) != 4 or len(parts[1]) != 2 or len(parts[2]) != 2:
-        raise ValueError("Invalid date format")
-    try:
-        year, month, day = int(parts[0]), int(parts[1]), int(parts[2])
-        return date(year, month, day)
-    except ValueError:
-        raise ValueError("Invalid calendar date")
+def minutes_since(born, today=None):
+    today = today or date.today()
+    if born > today:
+        raise ValueError("дата рождения не может быть в будущем")
+    return (today - born).days * MINUTES_PER_DAY
 
 
-def get_minutes_lived(birth_date: date, current_date: date | None = None) -> int:
-    if current_date is None:
-        current_date = date.today()
-    if birth_date > current_date:
-        raise ValueError("Birth date cannot be in the future")
-    days_passed = (current_date - birth_date).days
-    return days_passed * 1440
-
-
-def format_minutes_in_words(minutes: int) -> str:
-    if isinstance(minutes, bool) or not isinstance(minutes, int) or minutes < 0:
-        raise ValueError("Minutes must be a non-negative integer")
-    engine = inflect.engine()
-    words = engine.number_to_words(minutes, andword="")
-    return f"{words.capitalize()} minutes"
+def minutes_to_words(minutes):
+    if type(minutes) is not int or minutes < 0:
+        raise ValueError("нужно целое неотрицательное число минут")
+    return _words.number_to_words(minutes, andword="").capitalize() + " minutes"
 
 
 if __name__ == "__main__":

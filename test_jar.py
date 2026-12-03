@@ -1,46 +1,60 @@
 import pytest
+
 from jar import Jar
 
 
-def test_init():
-    default_jar = Jar()
-    assert default_jar.capacity == 12
-    assert default_jar.size == 0
-
-    custom_jar = Jar(5)
-    assert custom_jar.capacity == 5
-    assert custom_jar.size == 0
-
-    for invalid in [-1, 2.5, "10", True]:
-        with pytest.raises(ValueError):
-            Jar(invalid)
-
-
-def test_str():
+def test_new_jar_is_empty_with_default_capacity():
     jar = Jar()
-    assert str(jar) == ""
-    jar.deposit(2)
-    assert str(jar) == "🍪🍪"
-    jar.deposit(3)
-    assert str(jar) == "🍪🍪🍪🍪🍪"
+    assert (jar.capacity, jar.size, str(jar)) == (12, 0, "")
 
 
-def test_deposit():
-    jar = Jar(4)
+@pytest.mark.parametrize("capacity", [0, 1, 50])
+def test_custom_capacity(capacity):
+    assert Jar(capacity).capacity == capacity
+
+
+@pytest.mark.parametrize("bad", [-3, 4.0, "7", None, False])
+def test_invalid_capacity_is_rejected(bad):
+    with pytest.raises(ValueError):
+        Jar(bad)
+
+
+def test_str_shows_one_cookie_per_item():
+    jar = Jar()
+    jar.deposit(1)
+    assert str(jar) == "🍪"
+    jar.deposit(4)
+    assert str(jar) == "🍪" * 5
+
+
+def test_deposit_up_to_the_limit():
+    jar = Jar(3)
     jar.deposit(3)
     assert jar.size == 3
     with pytest.raises(ValueError):
-        jar.deposit(2)
+        jar.deposit(1)
+
+
+@pytest.mark.parametrize("bad", [-1, 1.5, "2", True])
+def test_deposit_rejects_bad_amounts(bad):
     with pytest.raises(ValueError):
-        jar.deposit(-1)
+        Jar().deposit(bad)
 
 
 def test_withdraw():
-    jar = Jar(10)
-    jar.deposit(7)
+    jar = Jar(6)
+    jar.deposit(6)
+    jar.withdraw(2)
+    assert jar.size == 4
     jar.withdraw(4)
-    assert jar.size == 3
+    assert jar.size == 0
     with pytest.raises(ValueError):
-        jar.withdraw(5)
+        jar.withdraw(1)
+
+
+@pytest.mark.parametrize("bad", [-2, 0.5, "1"])
+def test_withdraw_rejects_bad_amounts(bad):
+    jar = Jar()
+    jar.deposit(5)
     with pytest.raises(ValueError):
-        jar.withdraw(-2)
+        jar.withdraw(bad)
