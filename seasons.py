@@ -1,13 +1,3 @@
-"""Seasons of Love — сколько минут прожито (Problem Set 8), в стиле SOLID.
-
-S — разбор даты (DateParser), подсчёт минут (MinutesCalculator) и запись
-    числа словами (MinutesFormatter) — отдельные классы.
-O — другой формат даты или другой язык вывода = новый класс, остальное не меняется.
-L — любые часы (SystemClock, FixedClock) и любые «словари» взаимозаменяемы.
-I — Clock умеет только today(), NumberSpeller — только spell().
-D — калькулятор зависит от абстракции Clock, форматтер — от NumberSpeller;
-    конкретные реализации собираются в main().
-"""
 import re
 import sys
 from datetime import date
@@ -18,8 +8,6 @@ import inflect
 MINUTES_PER_DAY = 24 * 60
 
 
-# ---------- абстракции ----------
-
 class Clock(Protocol):
     def today(self) -> date: ...
 
@@ -28,16 +16,12 @@ class NumberSpeller(Protocol):
     def spell(self, number: int) -> str: ...
 
 
-# ---------- реализации ----------
-
 class SystemClock:
     def today(self) -> date:
         return date.today()
 
 
 class FixedClock:
-    """Часы с заданной датой — для тестов и воспроизводимых расчётов."""
-
     def __init__(self, day: date) -> None:
         self._day = day
 
@@ -46,8 +30,6 @@ class FixedClock:
 
 
 class InflectSpeller:
-    """Число английскими словами, без "and" (как в песне из «Rent»)."""
-
     def __init__(self) -> None:
         self._engine = inflect.engine()
 
@@ -56,8 +38,6 @@ class InflectSpeller:
 
 
 class DateParser:
-    """Строка 'YYYY-MM-DD' -> date. Любой другой ввод -> ValueError."""
-
     PATTERN = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})")
 
     def parse(self, text: str) -> date:
@@ -65,7 +45,7 @@ class DateParser:
         if not match:
             raise ValueError(f"ожидался формат YYYY-MM-DD, получено {text!r}")
         year, month, day = map(int, match.groups())
-        return date(year, month, day)  # сам выбросит ValueError для 2023-02-29
+        return date(year, month, day)
 
 
 class MinutesCalculator:
@@ -88,8 +68,6 @@ class MinutesFormatter:
             raise ValueError("нужно целое неотрицательное число минут")
         return self._speller.spell(minutes).capitalize() + " minutes"
 
-
-# ---------- точка сборки ----------
 
 def main():
     parser = DateParser()

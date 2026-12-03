@@ -1,25 +1,11 @@
-"""Cookie Jar — банка для печенья (Problem Set 8), в стиле SOLID.
-
-S — проверка чисел (CountValidator) и отображение (CookieRenderer) вынесены
-    из Jar; Jar отвечает только за состояние банки.
-O — внешний вид меняется новым Renderer, правила проверки — новым валидатором,
-    без правки Jar.
-L — JarError наследует ValueError, поэтому везде, где ждут ValueError
-    (как требует условие), JarError подходит.
-I — Renderer умеет только render(), валидатор — только check().
-D — Jar работает с абстракцией Renderer; конкретный рендерер можно передать
-    в подкласс или подменить в тесте.
-"""
 from typing import Protocol
 
 
 class JarError(ValueError):
-    """Любая ошибка банки. Это ValueError, как требует условие."""
+    pass
 
 
 class CountValidator:
-    """Проверяет, что значение — целое число >= 0 (bool не считается числом)."""
-
     @staticmethod
     def check(value, what: str) -> int:
         if type(value) is not int or value < 0:
