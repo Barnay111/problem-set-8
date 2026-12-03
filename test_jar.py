@@ -3,7 +3,7 @@ import pytest
 from jar import Jar
 
 
-def test_new_jar_is_empty_with_default_capacity():
+def test_init():
     jar = Jar()
     assert (jar.capacity, jar.size, str(jar)) == (12, 0, "")
 
@@ -19,15 +19,16 @@ def test_invalid_capacity_is_rejected(bad):
         Jar(bad)
 
 
-def test_str_shows_one_cookie_per_item():
+def test_str():
     jar = Jar()
+    assert str(jar) == ""
     jar.deposit(1)
     assert str(jar) == "🍪"
-    jar.deposit(4)
-    assert str(jar) == "🍪" * 5
+    jar.deposit(11)
+    assert str(jar) == "🍪" * 12
 
 
-def test_deposit_up_to_the_limit():
+def test_deposit():
     jar = Jar(3)
     jar.deposit(3)
     assert jar.size == 3
