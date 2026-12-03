@@ -1,25 +1,65 @@
-"""Банка для печенья: класс Jar с ограниченной вместимостью."""
+"""Cookie Jar — банка для печенья (Problem Set 8), в стиле SOLID.
+
+S — проверка чисел (CountValidator) и отображение (CookieRenderer) вынесены
+    из Jar; Jar отвечает только за состояние банки.
+O — внешний вид меняется новым Renderer, правила проверки — новым валидатором,
+    без правки Jar.
+L — JarError наследует ValueError, поэтому везде, где ждут ValueError
+    (как требует условие), JarError подходит.
+I — Renderer умеет только render(), валидатор — только check().
+D — Jar работает с абстракцией Renderer; конкретный рендерер можно передать
+    в подкласс или подменить в тесте.
+"""
+from typing import Protocol
 
 
-def _require_count(value, what: str) -> int:
-    """Проверяет, что value — целое число >= 0 (bool не подходит)."""
-    if type(value) is not int or value < 0:
-        raise ValueError(f"{what} должно быть целым неотрицательным числом, получено {value!r}")
-    return value
+class JarError(ValueError):
+    """Любая ошибка банки. Это ValueError, как требует условие."""
+
+
+class CountValidator:
+    """Проверяет, что значение — целое число >= 0 (bool не считается числом)."""
+
+    @staticmethod
+    def check(value, what: str) -> int:
+        if type(value) is not int or value < 0:
+            raise JarError(f"{what} должно быть целым неотрицательным числом, получено {value!r}")
+        return value
+
+
+class Renderer(Protocol):
+    def render(self, count: int) -> str: ...
+
+
+class CookieRenderer:
+    COOKIE = "🍪"
+
+    def render(self, count: int) -> str:
+        return self.COOKIE * count
 
 
 class Jar:
-    COOKIE = "🍪"
+    renderer: Renderer = CookieRenderer()
+    validator = CountValidator()
 
     def __init__(self, capacity=12):
-        self._capacity = _require_count(capacity, "capacity")
-        self._cookies = 0
+        self._capacity = self.validator.check(capacity, "capacity")
+        self._size = 0
 
     def __str__(self):
-        return self.COOKIE * self._cookies
+        return self.renderer.render(self._size)
 
-    def __repr__(self):
-        return f"Jar(capacity={self._capacity}, size={self._cookies})"
+    def deposit(self, n):
+        n = self.validator.check(n, "n")
+        if n > self.free_space:
+            raise JarError(f"в банке осталось место только для {self.free_space} шт.")
+        self._size += n
+
+    def withdraw(self, n):
+        n = self.validator.check(n, "n")
+        if n > self._size:
+            raise JarError(f"в банке всего {self._size} шт.")
+        self._size -= n
 
     @property
     def capacity(self):
@@ -27,20 +67,8 @@ class Jar:
 
     @property
     def size(self):
-        return self._cookies
+        return self._size
 
     @property
     def free_space(self):
-        return self._capacity - self._cookies
-
-    def deposit(self, n):
-        n = _require_count(n, "n")
-        if n > self.free_space:
-            raise ValueError(f"в банке осталось место только для {self.free_space} шт.")
-        self._cookies += n
-
-    def withdraw(self, n):
-        n = _require_count(n, "n")
-        if n > self._cookies:
-            raise ValueError(f"в банке всего {self._cookies} шт.")
-        self._cookies -= n
+        return self._capacity - self._size
